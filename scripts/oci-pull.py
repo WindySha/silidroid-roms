@@ -10,7 +10,7 @@ writes <out>/layers/*.tar.gz, <out>/config.json and <out>/rootfs.tar.
 Ownership, modes and xattrs (security.capability) are kept as PAX headers,
 so no root privileges are needed on the Mac.
 """
-import argparse, hashlib, json, os, sys, tarfile, urllib.parse, urllib.request
+import argparse, hashlib, json, os, sys, tarfile, urllib.error, urllib.parse, urllib.request
 
 REG = "https://registry-1.docker.io"
 ACCEPT = ", ".join([
@@ -35,14 +35,28 @@ class _NoAuthElsewhere(urllib.request.HTTPRedirectHandler):
 urllib.request.install_opener(urllib.request.build_opener(_NoAuthElsewhere))
 
 
+def _open(req):
+    """urlopen, waiting out rate limits (429) and server hiccups (5xx)."""
+    for attempt in range(8):
+        try:
+            return urllib.request.urlopen(req, timeout=60)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500 or attempt == 7:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or min(300, 15 * 2 ** attempt)
+            print(f"  HTTP {e.code}: waiting {wait} s", flush=True)
+            import time
+            time.sleep(wait)
+
+
 def token(repo):
     url = f"https://auth.docker.io/token?service=registry.docker.io&scope=repository:{repo}:pull"
-    return json.load(urllib.request.urlopen(url))["token"]
+    return json.load(_open(url))["token"]
 
 
 def get(url, tok, accept=ACCEPT):
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "Accept": accept})
-    return urllib.request.urlopen(req)
+    return _open(req)
 
 
 def sha256_file(path):
