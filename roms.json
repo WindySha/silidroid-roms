@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "about": "What this repository builds: one release per entry, tagged with its id, holding the image and its .sha256. Releases are never replaced: a rebuild gets a new id (-r2, ...).",
+  "roms": [
+    {"id": "android-8.1-r1", "android": "8.1", "api": 27, "kind": "redroid", "tag": "8.1.0-latest",
+     "image": "redroid/redroid@sha256:8b95febfd6ef411bb73cad0b6f30ae3ec10f2216c8f8a58052417ef6792fc8b5"},
+    {"id": "android-9-r1", "android": "9", "api": 28, "kind": "redroid", "tag": "9.0.0-latest",
+     "image": "redroid/redroid@sha256:ea740d3e3dbbdde88bf1229094a204eaf0eff83cb2bf10aab062278f29ac4c6b"},
+    {"id": "android-10-r1", "android": "10", "api": 29, "kind": "redroid", "tag": "10.0.0-latest",
+     "image": "redroid/redroid@sha256:f41e76f39b5e6343a1608a1c76b117e2f3469f60db068bf8db9b5b6c808724cc"},
+    {"id": "android-11-r1", "android": "11", "api": 30, "kind": "redroid", "tag": "11.0.0-latest",
+     "image": "redroid/redroid@sha256:f070231146ba5043bdb225a1f51c77ef0765c1157131b26cb827078bf536c922"},
+    {"id": "android-12-r1", "android": "12", "api": 31, "kind": "redroid", "tag": "12.0.0_64only-latest",
+     "image": "redroid/redroid@sha256:3c7f9450188226bf8042c0159b9b38abe2106f1ceb0dfa45fae1cbc6409cd9bb"},
+    {"id": "android-13-r1", "android": "13", "api": 33, "kind": "redroid", "tag": "13.0.0_64only-latest",
+     "image": "redroid/redroid@sha256:c815ac1b1d5bd0a099b74c3e3e0eeea3b32bed8d7ab1f788c20fb74e35891716"},
+    {"id": "android-14-r1", "android": "14", "api": 34, "kind": "redroid", "tag": "14.0.0_64only-latest",
+     "image": "redroid/redroid@sha256:46478a567194aed24cd0877d4434a9e58b534d4aad30931eb21999a52f2ce131"},
+    {"id": "android-15-r1", "android": "15", "api": 35, "kind": "redroid", "tag": "15.0.0_64only-latest",
+     "image": "redroid/redroid@sha256:dc2024a999dd0acb1112a23cddc9537ec8cb60a0dbe5a87ce9fbd75a2f5e94d2"},
+    {"id": "android-16-r1", "android": "16", "api": 36, "kind": "redroid", "tag": "16.0.0_64only-latest",
+     "image": "redroid/redroid@sha256:e194edc99aa364358d1f8c214acb18b6d006c74fa0561f39259a20173ec30b66"},
+    {"id": "android-17-r1", "android": "17", "api": 37, "kind": "cuttlefish",
+     "branch": "aosp-android-latest-release", "target": "aosp_cf_arm64_only_phone-userdebug", "build": "16644040",
+     "artifact": "aosp_cf_arm64_only_phone-img-16644040.zip", "release": "CP2A.260605.016"}
+  ]
+}

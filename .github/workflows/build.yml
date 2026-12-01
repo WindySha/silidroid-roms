@@ -1,0 +1,70 @@
+# Builds the ROMs of roms.json that have no release yet (or those named by
+# hand) on Linux runners and publishes each as a release of its own, tagged
+# with its id. A release, once made, is never replaced.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: [roms.json, scripts/**, .github/workflows/build.yml]
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "ids to build (space separated); empty: every one without a release"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.plan.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, subprocess
+          roms = [r["id"] for r in json.load(open("roms.json"))["roms"]]
+          asked = os.environ.get("IDS", "").split()
+          todo = [r for r in roms if (r in asked) or (not asked and subprocess.run(
+              ["gh", "release", "view", r], capture_output=True).returncode != 0)]
+          print("ids=" + json.dumps(todo))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  rom:
+    needs: plan
+    if: needs.plan.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q erofs-utils && mkfs.erofs --version
+      - name: Build
+        run: python3 -I scripts/build-rom.py "${{ matrix.id }}" out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ matrix.id }}
+        run: |
+          if gh release view "$ID" >/dev/null 2>&1; then
+            echo "$ID has a release already: kept as it is"
+            exit 0
+          fi
+          gh release create "$ID" out/"$ID"-* --target "$GITHUB_SHA" --title "$ID" --notes-file out/notes.md
