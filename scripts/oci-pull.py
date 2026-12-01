@@ -10,7 +10,7 @@ writes <out>/layers/*.tar.gz, <out>/config.json and <out>/rootfs.tar.
 Ownership, modes and xattrs (security.capability) are kept as PAX headers,
 so no root privileges are needed on the Mac.
 """
-import argparse, hashlib, json, os, sys, tarfile, urllib.request
+import argparse, hashlib, json, os, sys, tarfile, urllib.parse, urllib.request
 
 REG = "https://registry-1.docker.io"
 ACCEPT = ", ".join([
@@ -19,6 +19,20 @@ ACCEPT = ", ".join([
     "application/vnd.oci.image.manifest.v1+json",
     "application/vnd.docker.distribution.manifest.v2+json",
 ])
+
+
+class _NoAuthElsewhere(urllib.request.HTTPRedirectHandler):
+    """Docker Hub redirects blob downloads to a CDN or S3 with a signed URL:
+    the registry's bearer token must not follow (S3 answers 400 to both)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            new.remove_header("Authorization")
+        return new
+
+
+urllib.request.install_opener(urllib.request.build_opener(_NoAuthElsewhere))
 
 
 def token(repo):
